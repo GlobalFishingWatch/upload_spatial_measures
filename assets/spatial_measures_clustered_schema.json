@@ -2,21 +2,43 @@
   {
     "name": "gridcode",
     "type": "STRING",
+    "mode": "NULLABLE",
     "description": "Concatenation of lat lon in a particular format"
   },
   {
     "name": "elevation_m",
     "type": "FLOAT",
+    "mode": "NULLABLE",
     "description": "elevation below or above sea level in meters"
   },
   {
     "name": "distance_from_shore_m",
     "type": "FLOAT",
+    "mode": "NULLABLE",
     "description": "Distance from the nearest point on shore in meters"
   },
   {
     "name": "distance_from_port_m",
     "type": "FLOAT",
-    "description": "Distance from the nearest point on port in meters"
+    "mode": "NULLABLE",
+    "description": "Distance from the nearest anchorage in meters"
+  },
+  {
+    "name": "distance_from_shore_improved_m",
+    "type": "FLOAT",
+    "mode": "NULLABLE",
+    "description": "Distance from the nearest point on shore in meters. Fully inland areas are labeled with -1000"
+  },
+  {
+    "name": "inland",
+    "type": "BOOLEAN",
+    "mode": "NULLABLE",
+    "description": "Boolean indicating whether the location is fully inland, including inland waters. Same as distance_from_shore_improved_m = -1000"
+  },
+  {
+    "name": "landmask",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Land mask indicating whether a position is 'ocean', 'on_land', 'inland_water'"
   }
 ]

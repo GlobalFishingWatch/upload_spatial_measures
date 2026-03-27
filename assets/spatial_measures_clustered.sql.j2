@@ -1,0 +1,72 @@
+WITH
+
+distance_from_shore AS (
+  SELECT
+    FORMAT("lon:%+07.2f_lat:%+07.2f", lon, lat) as gridcode,
+    distance_from_shore_m,
+    distance_from_shore_inland_m,
+    inland
+  FROM (
+    # Adjust distance_from_shore raster from top-left registration
+    # to bottom-left in order to match grid registration of the
+    # bathymetry and distance_from_port layers
+    SELECT 
+      lat - 0.01 as lat,
+      lon,
+      distance_from_shore_m as distance_from_shore_inland_m,
+      IF(distance_from_shore_m < 0, 0, distance_from_shore_m) as distance_from_shore_m,
+      IF(distance_from_shore_m = -1000, TRUE, FALSE) as inland
+  FROM `{{ distance_from_shore }}`
+  )
+),
+
+distance_from_port AS (
+  SELECT 
+    FORMAT("lon:%+07.2f_lat:%+07.2f", lon, lat) as gridcode,
+    distance_from_port_m
+  FROM `{{ distance_from_port }}`
+),
+
+elevation AS (
+  SELECT
+    FORMAT("lon:%+07.2f_lat:%+07.2f", lon, lat) as gridcode,
+    elevation_m
+  FROM (
+    SELECT
+        CAST(FLOOR((tile_x + (MOD(offset, 240) / 240.0)) * 100) AS INT64) / 100.0 AS lon,
+        CAST(FLOOR((tile_y + ((239 - DIV(offset, 240)) / 240.0)) * 100) AS INT64) / 100.0 AS lat,
+        AVG(elevation) AS elevation_m
+    FROM `{{ bathymetry }}`,
+    UNNEST(elevation_m) AS elevation WITH OFFSET
+    GROUP BY lon, lat
+  )
+),
+
+landmask AS (
+  SELECT
+    FORMAT("lon:%+07.2f_lat:%+07.2f", lon, lat) as gridcode,
+    CASE WHEN b.on_land < 1 AND c.on_land < 1 THEN "ocean"
+        WHEN b.on_land < 1 AND c.on_land = 1 THEN "inland_water"
+        WHEN b.on_land = 1 AND c.on_land < 1 THEN "wrong"
+        WHEN b.on_land = 1 AND c.on_land = 1 THEN "on_land"
+        END land_mask,
+  FROM `{{ land_mask_nowater }}` b
+  JOIN `{{ land_mask }}` c
+  USING(lon, lat)
+)
+
+SELECT 
+  gridcode,
+  elevation_m,
+  distance_from_shore_m,
+  distance_from_port_m,
+  distance_from_shore_inland_m,
+  inland,
+  land_mask
+FROM distance_from_shore
+LEFT JOIN distance_from_port
+USING(gridcode)
+LEFT JOIN elevation
+USING(gridcode)
+LEFT JOIN landmask
+USING(gridcode)

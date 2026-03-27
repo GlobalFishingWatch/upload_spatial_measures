@@ -3,11 +3,13 @@ import sys
 import logging
 
 from upload_spatial_measures import run_upload_measures
+from upload_spatial_measures import create_spatial_measures
 
 logging.basicConfig(level=logging.INFO)
 
 SUBCOMMANDS = {
-    "upload_measures": run_upload_measures
+    "upload_measures": run_upload_measures,
+    "create_measures": create_spatial_measures
 }
 
 if __name__ == "__main__":
