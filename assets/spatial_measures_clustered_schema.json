@@ -36,7 +36,7 @@
     "description": "Boolean indicating whether the location is fully inland, including inland waters. Same as distance_from_shore_improved_m = -1000"
   },
   {
-    "name": "landmask",
+    "name": "land_mask",
     "type": "STRING",
     "mode": "NULLABLE",
     "description": "Land mask indicating whether a position is 'ocean', 'on_land', 'inland_water'"
